@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Secure Access</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+    }
+
+    .container {
+      text-align: center;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 25px;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .message {
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .content {
+      margin-top: 20px;
+      padding: 15px;
+      background: #eef6ff;
+      border-radius: 6px;
+    }
+
+    .branding {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #999;
+    }
+
+    .branding strong {
+      color: #f38020;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="card">
+    <div id="verifyBox">
+      <div class="message">
+        Verify you're human below to view the attachments
+      </div>
+
+      <div class="cf-turnstile"
+           data-sitekey="YOUR_SITE_KEY"
+           data-callback="onSuccess">
+      </div>
+
+      <div class="branding">
+        <strong>CLOUDFLARE</strong> · privacy · terms
+      </div>
+    </div>
+
+    <div id="loading" class="hidden">Verifying...</div>
+
+    <div id="content" class="content hidden">
+      ✅ Verification successful.<br><br>
+      <a href="/file.pdf" download>Download Attachment</a>
+    </div>
+  </div>
+</div>
+
+<script>
+async function onSuccess(token) {
+  document.getElementById('verifyBox').classList.add('hidden');
+  document.getElementById('loading').classList.remove('hidden');
+
+  try {
+    const res = await fetch('/api/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      document.getElementById('loading').classList.add('hidden');
+      document.getElementById('content').classList.remove('hidden');
+    } else {
+      location.reload();
+    }
+  } catch (e) {
+    location.reload();
+  }
+}
+</script>
+
+</body>
+</html>
